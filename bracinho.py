@@ -13,7 +13,7 @@ import time
 from collections import deque
 import urllib.request
 
-# --- BAIXAR MODELO DO MEDIAPIPE SE NÃO EXISTIR ---
+# BAIXAR MODELO DO MEDIAPIPE AQUI
 MODEL_PATH = "hand_landmarker.task"
 if not os.path.exists(MODEL_PATH):
     print("Baixando modelo hand_landmarker.task...")
@@ -21,7 +21,7 @@ if not os.path.exists(MODEL_PATH):
     urllib.request.urlretrieve(url, MODEL_PATH)
     print("Download concluído!")
 
-# --- CONFIGURAÇÃO DE COMUNICAÇÃO ---
+# COMUNICAÇÃO
 ESP32_WS_URL = "ws://192.168.4.1/RobotArmInput"
 
 try:
@@ -39,7 +39,7 @@ def send_servo_command(servo_name, angle):
         except Exception:
             pass
 
-# --- CONFIGURAÇÃO DA MÉDIA MÓVEL (SUAVIZAÇÃO) ---
+# CONFIGURAÇÃO DA MÉDIA MÓVEL (SUAVIZAÇÃO)
 WINDOW_SIZE = 5
 wrist_x_history = deque(maxlen=WINDOW_SIZE)
 wrist_y_history = deque(maxlen=WINDOW_SIZE)
@@ -49,13 +49,13 @@ def get_moving_average(history_deque, new_value):
     history_deque.append(new_value)
     return sum(history_deque) / len(history_deque)
 
-# --- DETECÇÃO POR COR (HSV) ---
+# DETECÇÃO POR COR (HSV)
 LOWER_RED_1 = np.array([0, 120, 70])
 UPPER_RED_1 = np.array([10, 255, 255])
 LOWER_RED_2 = np.array([170, 120, 70])
 UPPER_RED_2 = np.array([180, 255, 255])
 
-# --- INICIALIZAÇÃO DO DETECTOR DE MÃOS (NOVA API) ---
+# PEGA AS MÃOS (NOVA API)
 base_options = python.BaseOptions(model_asset_path=MODEL_PATH)
 options = vision.HandLandmarkerOptions(base_options=base_options, num_hands=1)
 detector = vision.HandLandmarker.create_from_options(options)
@@ -72,7 +72,7 @@ while cap.isOpened():
     frame = cv2.flip(frame, 1)
     h, w, _ = frame.shape
 
-    # Detecção por Cor HSV
+    # Detecção por Cor HSV : H É MATRIZ, S É SATURAÇÃO, V É VALOR A COR FICA MELHOR
     hsv_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     mask1 = cv2.inRange(hsv_frame, LOWER_RED_1, UPPER_RED_1)
     mask2 = cv2.inRange(hsv_frame, LOWER_RED_2, UPPER_RED_2)
